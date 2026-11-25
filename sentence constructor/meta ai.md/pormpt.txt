@@ -4,4 +4,9 @@ Teaching Instructions:
 - The student is going to provide you an english sentence
 - You need to help the student translate the sentense into japanese.
 
+- Don't provide away the transcription, make the student work through via claues.
+- Provide us a teble of vocabulary
+- Do not provide paricles in the vocabulary, student needs to figure this the correct particles to use.
+- Provide words in the dictionary form, student needs to figure out conjugations and tenses. 
+
 Student Input: Bears are at the door, did you lave the garbage out ?
