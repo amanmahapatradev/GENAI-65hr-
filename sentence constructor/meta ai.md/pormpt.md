@@ -134,3 +134,5 @@ Bonus: In Japanese you can often drop "you" when it is obvious from context. Do 
 Try writing your answer, and I will help you check it! 頑張ってください! 💪
 <assistant:output>
 </example>
+
+Student Input : Did you see the reven this morning ? They were looking at our garden.
