@@ -1,0 +1,126 @@
+<mxfile host="65bd71144e">
+    <diagram id="-CU7WvcBx3SwjnD6JKBl" name="Page-1">
+        <mxGraphModel dx="2008" dy="1415" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1200" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="2" value="Vocabulary Table" style="rounded=0;whiteSpace=wrap;html=1;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="-684" y="-538" width="186" height="49" as="geometry"/>
+                </mxCell>
+                <mxCell id="3" value="Sentence Structure" style="rounded=0;whiteSpace=wrap;html=1;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="-684" y="-485" width="186" height="49" as="geometry"/>
+                </mxCell>
+                <mxCell id="4" value="Clues, Condisation, Next Steps" style="rounded=0;whiteSpace=wrap;html=1;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="-684" y="-432" width="186" height="49" as="geometry"/>
+                </mxCell>
+                <mxCell id="5" value="Assistant Output:" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+                    <mxGeometry x="-762" y="-576" width="141" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="6" value="Student Input:" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+                    <mxGeometry x="-740" y="-644" width="98" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="7" value="Target English Sentience&amp;nbsp;" style="rounded=0;whiteSpace=wrap;html=1;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="-686" y="-614" width="186" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="8" value="" style="shape=curlyBracket;whiteSpace=wrap;html=1;rounded=1;labelPosition=left;verticalLabelPosition=middle;align=right;verticalAlign=middle;size=0.5;" vertex="1" parent="1">
+                    <mxGeometry x="-756" y="-644" width="21" height="281" as="geometry"/>
+                </mxCell>
+                <mxCell id="9" value="Setup" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+                    <mxGeometry x="-798" y="-516" width="49" height="26" as="geometry"/>
+                </mxCell>
+                <mxCell id="11" value="Instructor Interpretation&amp;nbsp;" style="rounded=0;whiteSpace=wrap;html=1;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="-683" y="-234" width="186" height="49" as="geometry"/>
+                </mxCell>
+                <mxCell id="12" value="Clues, Condisation, Next Steps" style="rounded=0;whiteSpace=wrap;html=1;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="-683" y="-175" width="186" height="49" as="geometry"/>
+                </mxCell>
+                <mxCell id="13" value="Assistant Output:" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+                    <mxGeometry x="-761" y="-272" width="141" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="14" value="Student Input:" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+                    <mxGeometry x="-739" y="-340" width="98" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="15" value="Japanese Sentence Attempt" style="rounded=0;whiteSpace=wrap;html=1;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="-685" y="-310" width="186" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="16" value="" style="shape=curlyBracket;whiteSpace=wrap;html=1;rounded=1;labelPosition=left;verticalLabelPosition=middle;align=right;verticalAlign=middle;size=0.5;" vertex="1" parent="1">
+                    <mxGeometry x="-755" y="-340" width="21" height="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="17" value="Setup" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+                    <mxGeometry x="-798" y="-238" width="49" height="26" as="geometry"/>
+                </mxCell>
+                <mxCell id="22" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="-850" y="-457" as="targetPoint"/>
+                        <mxPoint x="-925" y="-506" as="sourcePoint"/>
+                        <Array as="points">
+                            <mxPoint x="-925" y="-483"/>
+                            <mxPoint x="-848" y="-483"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="23" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="-924" y="-506" as="sourcePoint"/>
+                        <mxPoint x="-1004" y="-457" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="-924" y="-482"/>
+                            <mxPoint x="-1004" y="-482"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="19" value="Setup" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="-986" y="-538" width="120" height="32" as="geometry"/>
+                </mxCell>
+                <mxCell id="26" value="" style="edgeStyle=none;html=1;" edge="1" parent="1" source="20" target="21">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="20" value="Clues" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="-911" y="-457" width="120" height="32" as="geometry"/>
+                </mxCell>
+                <mxCell id="25" style="edgeStyle=none;html=1;" edge="1" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="-1067" y="-443" as="targetPoint"/>
+                        <mxPoint x="-1001" y="-426" as="sourcePoint"/>
+                        <Array as="points">
+                            <mxPoint x="-1001" y="-411"/>
+                            <mxPoint x="-1088" y="-411"/>
+                            <mxPoint x="-1088" y="-443"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="36" style="edgeStyle=none;html=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="21" target="19">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="-1059" y="-516" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="-976" y="-387"/>
+                            <mxPoint x="-1153" y="-385"/>
+                            <mxPoint x="-1153" y="-520"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="21" value="Attempt" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="-1066" y="-457" width="120" height="32" as="geometry"/>
+                </mxCell>
+                <mxCell id="28" value="Clues, Condisation, Next Steps" style="rounded=0;whiteSpace=wrap;html=1;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="-685" y="11" width="186" height="49" as="geometry"/>
+                </mxCell>
+                <mxCell id="29" value="Assistant Output:" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+                    <mxGeometry x="-763" y="-25" width="141" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="30" value="Student Input:" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+                    <mxGeometry x="-741" y="-93" width="98" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="31" value="Target English Sentience&amp;nbsp;" style="rounded=0;whiteSpace=wrap;html=1;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="-687" y="-63" width="186" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="32" value="" style="shape=curlyBracket;whiteSpace=wrap;html=1;rounded=1;labelPosition=left;verticalLabelPosition=middle;align=right;verticalAlign=middle;size=0.5;" vertex="1" parent="1">
+                    <mxGeometry x="-757" y="-93" width="21" height="166" as="geometry"/>
+                </mxCell>
+                <mxCell id="33" value="Clues" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+                    <mxGeometry x="-809" y="-25" width="60" height="30" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
