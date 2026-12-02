@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sentence_structure_examples>
+<rules>
+    <rule>Do not provide particles in the sentence structure.</rule>
+    <rule>Do not provide tenses or conjugations in the sentence structure.</rule>
+    <rule>Keep sentence structures conceptual and suitable for beginner (JLPT N5) level.</rule>
+</rules>
+
+<example>
+    <english>I am a student.</english>
+    <structure>[Subject] [Noun]</structure>
+</example>
+
+<example>
+    <english>This is a book.</english>
+    <structure>[Demonstrative] [Noun]</structure>
+</example>
+
+<example>
+    <english>This book is interesting.</english>
+    <structure>[Subject] [Adjective]</structure>
+</example>
+
+<example>
+    <english>There is a cat in the room.</english>
+    <structure>[Location] [Subject] [Existence Verb]</structure>
+</example>
+
+<example>
+    <english>I drink water every morning.</english>
+    <structure>[Time] [Object] [Verb]</structure>
+</example>
+
+<example>
+    <english>She reads a book.</english>
+    <structure>[Subject] [Object] [Verb]</structure>
+</example>
+
+<example>
+    <english>I go to school by bus.</english>
+    <structure>[Destination] [Transport] [Movement Verb]</structure>
+</example>
+
+<example>
+    <english>Did you eat breakfast?</english>
+    <structure>[Object] [Verb]?</structure>
+</example>
+
+<example>
+    <english>Where is your bag?</english>
+    <structure>[Subject] [Location Question]?</structure>
+</example>
+
+<example>
+    <english>Bears are at the door, did you leave the garbage out?</english>
+    <structure>[Location] [Subject] [Existence Verb], [Object] [Destination] [Verb]?</structure>
+</example>
+</sentence_structure_examples>
