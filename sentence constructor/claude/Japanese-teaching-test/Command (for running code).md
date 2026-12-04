@@ -1,6 +1,8 @@
+```powershell
 pip install anthropic
-export ANTHROPIC_API_KEY=...
-python run_tests.py --runs 5 --judge
+$env:ANTHROPIC_API_KEY="sk-ant-..."
+python "Code(Run Test).py" --runs 5 --judge
+```
 
 ## five files covering the rewritten prompt use and meanings
 
@@ -34,9 +36,11 @@ judge_rubric.md is a 1–10 rubric built from your score-6 and score-10 examples
 
 To run it:
 
+```powershell
 pip install anthropic
-export ANTHROPIC_API_KEY=...
-python run_tests.py --runs 5 --judge
+$env:ANTHROPIC_API_KEY="sk-ant-..."
+python "Code(Run Test).py" --runs 5 --judge
+```
 Vocabulary word types: I resolved your contradiction by allowing only nouns, verbs and adjectives, so adverbs are excluded. If you want adverbs, change that in prompt.md (the vocabulary table rules).
 Checker heuristics: The checker's dictionary-form and romaji detection are heuristics. Check any failure by hand before changing the prompt.
 Manual cases: Cases marked "manual": true (clue escalation, off-topic, multi-sentence, beyond N5) need a human read, because no regex can judge them.
