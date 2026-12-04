@@ -109,3 +109,8 @@ When the input sounds like a question about language learning then we can assume
 
 Please read this file so you can see more examples to provide better output
 -reference the file: japanese-teaching-test.md [For food consideration examples]
+
+## Last Checks
+
+- Make sure you read all the example files tell me that you have.
+- Make sure you chech howmany columns there are in the vocab table.
