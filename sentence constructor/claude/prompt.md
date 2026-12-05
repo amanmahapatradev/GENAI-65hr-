@@ -113,4 +113,5 @@ Please read this file so you can see more examples to provide better output
 ## Last Checks
 
 - Make sure you read all the example files tell me that you have.
+- Make sure you rade the sentence structure example file.
 - Make sure you chech howmany columns there are in the vocab table.
