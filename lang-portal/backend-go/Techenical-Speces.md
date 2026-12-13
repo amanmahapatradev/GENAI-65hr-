@@ -1,6 +1,6 @@
 # Backend Server Technical Sepcs
 
-## Business Goal:
+## Business Goal
 
 A language learning school wants to build a prototype of learning portal which will act as three things:
 
@@ -11,4 +11,58 @@ A language learning school wants to build a prototype of learning portal which w
 ## Techenical Requirements
 
 - The backend will be build using Go
-- 
+- The database will be MySQL or SQLtie3
+- The API will be built using Gin
+- The API will always return JSON
+- There will no authenticastion or otherization
+- Everything be treted as a single user
+
+## Database Schema
+
+We have the folowing tables:
+
+- words - stored vocabulary words
+
+  - id (int)
+  - japanese (string)
+  - romaji (string)
+  - english (string)
+  - parts (json)
+
+- words_groups - join table for words and groups many-to-many
+
+  - id (int)
+  - word_id (int)
+  - group_id (int)
+
+- groups - thematic groups of words
+  - id (int)
+  - name (string)
+
+- study_sessions - records of study sessions groping words_receiving items
+  - id (int)
+  - group_id (int)
+  - created_at (datetime)
+  - study_activity_id (int)
+
+- study_activities - a specific study activity, linking a study session to group
+  - id (int)
+  - study_session_id (int)
+  - group_id (int)
+  - created_at (datetime)
+
+- word_review_items - a record of word practice, determining if the word was correct or not
+  - word_id (int)
+  - study_session_id (int)
+  - correct (bool)
+  - created_at (datetime)
+
+### API Endpoints
+
+- GET /words - return list of all words
+- GET /words/:id - return a single word
+- GET /groups - return list of all groups
+- GET /groups/:id - return a single group with its words
+- POST /study-sessions - create a new study session
+- POST /study-sessions/:id/activities - create a new study activity
+- POST /study-sessions/:id/activities/:id/reviews - create a new word review
