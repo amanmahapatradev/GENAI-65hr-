@@ -59,10 +59,15 @@ We have the folowing tables:
 
 ### API Endpoints
 
-- GET /words - return list of all words
-- GET /words/:id - return a single word
-- GET /groups - return list of all groups
-- GET /groups/:id - return a single group with its words
+- GET /api/dashboard/last_study_sesion
+- GET /api/dashboard/study_progress
+- GET /api/dashboard/quick_stats
+- GET /api/study_activities/:id
+- GET /api/study_activities/:id/study_sessions
+- GET /api/words - return list of all words
+- GET /api/words/:id - return a single word
+- GET /api/groups - return list of all groups
+- GET /api/groups/:id - return a single group with its words
 - POST /study-sessions - create a new study session
 - POST /study-sessions/:id/activities - create a new study activity
 - POST /study-sessions/:id/activities/:id/reviews - create a new word review

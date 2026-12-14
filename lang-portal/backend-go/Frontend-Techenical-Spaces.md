@@ -1,0 +1,80 @@
+# Frontend Techenical Spaces
+
+## Pages
+
+### Dashboard `/dashboard`
+
+#### Purpose
+
+The purpose of this page is to provide a summery of learning and act as the default page when a user visit the web-app.
+
+#### Components
+
+This page contains the following components:
+
+- Last Study session
+  - shows last activity used
+  - shows when the last activity used
+  - summerizes wrong vs correct from last activity has a link to the group
+- Study Progess - Total words study eg. 3/124 - across all study session show the total words studied out o all possible words in our database - display a mastery progress eg. 0%
+- Quick States - success rate eg. 80% - total study sessions eg. 4 - totall active groups eg. 3 - study streakk eg. 4 days
+- Stast Studying Button - goes to study activities page
+
+We'll need following API Endpoints to power this page:
+
+#### Needed API Endpoints
+
+- GET /dashboard/last_study_session
+- GET /dashboard/study-progress
+- GET /dashboard/quick-stats
+
+### Study Activities `/study_activities`
+
+#### Purpose
+
+The purpose of this page is show a collection of study activities with a thumbnail and its name, to either launch or view the study activity.
+
+#### Components
+
+- Study Activity Card
+  - show a thumbnail of the study activity
+  - the name of the study activity
+  - a launch button to take us to the launch page
+  - the view page to view more information about past study sessions for this study activity
+
+#### Needed API Endpoints
+
+- GET /api/study_activities
+
+### Study Activity Show `/study-activities/:id`
+
+#### Purpose
+
+The purpose of this page is to show the details of a study activity and its past study sessions.
+
+#### Components
+
+- Name of study activity
+- Thumbnail of study activity
+- Description of the study activity
+- Launch button
+- Study activities paginated List
+  - id
+  - activity name
+  - group name
+  - start time
+  - end time (inforred by the last word_review_ietm submitted)
+  - number of review items
+
+#### Needed API Endpoints
+
+- GET /api/study_activities/:id
+- GET /api/study_activities/:id/study_sessions
+
+### Study Activity Launch `study-activities/:id/launch`
+
+#### Purpose
+The purpose of this page is to launch a study activity.
+
+#### Components
+#### Needed API Endpoints
