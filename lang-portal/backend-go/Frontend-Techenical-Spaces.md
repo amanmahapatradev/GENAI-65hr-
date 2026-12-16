@@ -1,5 +1,7 @@
 # Frontend Techenical Spaces
 
+<!-- markdownlint-disable MD024 MD012 -->
+
 ## Pages
 
 ### Dashboard `/dashboard`
@@ -74,7 +76,95 @@ The purpose of this page is to show the details of a study activity and its past
 ### Study Activity Launch `study-activities/:id/launch`
 
 #### Purpose
+
 The purpose of this page is to launch a study activity.
 
 #### Components
+
+- Name of study activity
+- Launch form - to provide parameters for the study activity
+  - select field for grop
+  - launch now button
+
+## Behaviour
+
+After the formm is submitted a new tab opens with the study activity based on its URL provided in the database.
+
+Also the after form is submitted the page will redirect to the study sessions show page
+
+### Needed API Endpoints
+
+- POST /api/study_activities
+
+### Words `/words`
+
+#### Purpose
+
+The purpose of this page is to show all words in our database.
+
+#### Components
+
+- Paginated Word List
+  - Columns
+    - Japanese
+    - Romaji
+    - English
+    - Correct Count
+    - Wrong Count
+  - Propagation with 100 items per page
+  - Clicking the Japanese word will take us to the word show page  
+
 #### Needed API Endpoints
+
+- GET /api/words
+
+### Word Show `/Words/:id`
+  
+#### Purpose
+
+The purpose of this page is to show information about a specific word.
+
+#### Components
+
+- Japnese
+- Romaji
+- English
+- Study Statistics
+  - Correct Count
+  - Wrong Count
+- Word Groups
+  - Show a series of pills eg. tags
+  - When group name is clicked it will take us to the group show page
+
+#### Needed API Endpoints
+
+- GET /API/words/:id
+
+### Word Groups `/groups`
+
+#### Purpose
+
+The purpose of this page is to show a list of groups of words in our database.
+
+#### Components
+
+- Paginated Word Group List
+  - Columns
+    - Group name
+    - Word Count
+  - Clicking the group name will take us to the group show page
+
+#### Needed API Endpoints
+
+- GET /api/groups
+
+#### Group Show `/groups/:id`
+
+##### Purpose
+
+The purpose of this page is to show information about a specific group.
+
+##### Components
+
+- Group name
+- Group Statistics 

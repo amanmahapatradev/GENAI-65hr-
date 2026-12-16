@@ -64,9 +64,13 @@ We have the folowing tables:
 - GET /api/dashboard/quick_stats
 - GET /api/study_activities/:id
 - GET /api/study_activities/:id/study_sessions
+- POST /api/study_activities
+  - requied params: group_id, study_activity_id
 - GET /api/words - return list of all words
+  - Propagation with 100 items per page
 - GET /api/words/:id - return a single word
 - GET /api/groups - return list of all groups
+  - Pagination with 100 items per page
 - GET /api/groups/:id - return a single group with its words
 - POST /study-sessions - create a new study session
 - POST /study-sessions/:id/activities - create a new study activity
