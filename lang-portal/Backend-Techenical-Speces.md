@@ -13,9 +13,50 @@ A language learning school wants to build a prototype of learning portal which w
 - The backend will be build using Go
 - The database will be MySQL or SQLtie3
 - The API will be built using Gin
+-Mage is a task runner for Go.
 - The API will always return JSON
 - There will no authenticastion or otherization
 - Everything be treted as a single user
+
+## Directory Structure
+
+```text
+backend-go/
+├── go.mod
+├── main.go                     # Gin server entrypoint (:8080) & route wiring
+├── magefile.go                 # InitDB, Migrate, Seed, FullReset tasks
+├── words.db                    # Generated SQLite database
+├── migrations/                 # Numbered SQL migration files (run in filename order)
+│   ├── 0001_init.sql           # schema_migrations tracking table
+│   └── 0002_create_tables.sql  # words, groups, words_groups, study_activities, study_sessions, word_review_items
+├── seeds/                      # JSON vocabulary seed files + group mapping config
+│   ├── data_verbs.json
+│   ├── data_adjectives.json
+│   └── study_activities.json
+└── internal/
+    ├── db/                     # DB connection, migration runner, seed loader, reset helpers
+    ├── models/                 # Go structs for DB rows & JSON request/response payloads
+    └── handlers/               # Gin handlers grouped by domain (dashboard, words, groups, study_activities, study_sessions, settings)
+```
+```text
+backend-go/
+├── go.mod
+├── main.go
+├── magefile.go
+├── words.db
+├── db/
+│   ├── migrations/
+│   │   ├── 0001_init.sql
+│   │   └── 0002_create_tables.sql
+│   └── seeds/
+│       ├── data_verbs.json
+│       ├── data_adjectives.json
+│       └── study_activities.json
+└── internal/
+    ├── db/
+    ├── models/
+    └── handlers/
+```
 
 ## Database Schema
 
@@ -520,9 +561,8 @@ Drops all tables, recreates the schema, and re-seeds the initial database data.
   "message": "System has been fully reset"
 }
 ```
-## Mage Tasks
+## Task runner Tasks
 
-Mage is a task runner for Go.
 Lets list out possitible taskws we need for our lang portal.
 
 ## Initialization Database
