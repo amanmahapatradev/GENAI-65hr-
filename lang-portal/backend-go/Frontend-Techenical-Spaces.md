@@ -30,7 +30,7 @@ We'll need following API Endpoints to power this page:
 - GET /dashboard/study-progress
 - GET /dashboard/quick-stats
 
-### Study Activities `/study_activities`
+### Study Activities Index `/study_activities`
 
 #### Purpose
 
@@ -96,7 +96,7 @@ Also the after form is submitted the page will redirect to the study sessions sh
 
 - POST /api/study_activities
 
-### Words `/words`
+### Words Index `/words`
 
 #### Purpose
 
@@ -140,7 +140,7 @@ The purpose of this page is to show information about a specific word.
 
 - GET /API/words/:id
 
-### Word Groups `/groups`
+### Word Groups Index `/groups`
 
 #### Purpose
 
@@ -167,4 +167,60 @@ The purpose of this page is to show information about a specific group.
 ##### Components
 
 - Group name
-- Group Statistics 
+- Group Statistics
+      - Total Word Count
+- Words in Groups (Paginateds List of words)
+      - Should use  the same coomponent as the words inedex page
+
+#### Needed API Endpoints
+- GET /api/groups/:id (the name and group starts)
+- GET /api/groups/:id/words
+- GET /api/groups/:id/study_sessions
+
+#### Purpose
+The purpose of this page is to show a list of study sessions in our database
+#### Components
+-Paginated Study Session List
+  - Columns
+    - Id
+    - Activity name
+    - Group name
+    - Start time
+    - End time
+    - Number of Review Items
+  - Clicking the study session id will take us to the study session show page
+#### Needed API Endpoints
+- GET /api/study_sessions
+
+#### Study Session Show `/study_sessions/:id`
+
+#### Purpose
+The purpose of this page is to show information about a specific study session.  
+#### Components
+- Study Session details
+    - Activity name
+    - Group name
+    - start time
+    - end time
+    - number of review items
+- Words Review Items (Paginated list of words)
+    - should use the same component as the words index page     
+#### Needed API Endpoints
+- GET /api/study-sessions/:id 
+- GET /api/study-sessions/:id/words
+
+#### Settings Page `/settings`
+
+#### Purpose
+The purpose of this page is to make configurations to the study portal.
+
+#### Components
+- Theme selection e.g. Light, Dark, System, default
+- Reset History Button
+  - This will delete all study sessions and word review items.
+- Full Reset Button
+  - this will drop all tables and re-create with seed data.
+
+#### Needed API Endpoints
+- POST /api/reset_history
+- POST /api/full_reset

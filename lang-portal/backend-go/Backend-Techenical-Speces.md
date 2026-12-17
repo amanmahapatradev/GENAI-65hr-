@@ -72,6 +72,16 @@ We have the folowing tables:
 - GET /api/groups - return list of all groups
   - Pagination with 100 items per page
 - GET /api/groups/:id - return a single group with its words
-- POST /study-sessions - create a new study session
-- POST /study-sessions/:id/activities - create a new study activity
-- POST /study-sessions/:id/activities/:id/reviews - create a new word review
+- GET /api/groups/:id/words
+- GET /api/groups/:id/study_sessions
+- GET /api/study_sessions
+    - Pagination with 100 items perpage
+- GET /api/study_session/:id
+- GET /api/study_session/:id/words - return list of all words in a study session
+- POST /api/reset_history - reset all history data
+- POST /api/full_reset - reset all data
+- POST /api/study_sessions/:id/words/:words_id/review
+    - required params: correct
+- POST /api/study_sessions - create a new study session
+- POST /api/study_sessions/:id/activities - create a new study activity
+- POST /api/study_sessions/:id/activities/:id/reviews - create a new word review
