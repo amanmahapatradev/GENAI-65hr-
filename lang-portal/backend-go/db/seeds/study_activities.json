@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Typing Tutor",
+    "thumbnail_url": "https://example.com/thumbnails/typing-tutor.png",
+    "description": "Practice typing Japanese words in romaji and kana.",
+    "url": "http://localhost:5173/apps/typing-tutor"
+  },
+  {
+    "name": "Flashcards",
+    "thumbnail_url": "https://example.com/thumbnails/flashcards.png",
+    "description": "Review Japanese vocabulary with interactive flashcards.",
+    "url": "http://localhost:5173/apps/flashcards"
+  },
+  {
+    "name": "Word Match",
+    "thumbnail_url": "https://example.com/thumbnails/word-match.png",
+    "description": "Match Japanese words with their English meanings.",
+    "url": "http://localhost:5173/apps/word-match"
+  },
+  {
+    "name": "Writing Practice",
+    "thumbnail_url": "https://example.com/thumbnails/writing-practice.png",
+    "description": "Practice writing Hiragana, Katakana, and Kanji.",
+    "url": "http://localhost:5173/apps/writing-practice"
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "kanji": "大きい",
+    "romaji": "ookii",
+    "english": "big",
+    "parts": { "type": "adjective", "group": "i-adjective" }
+  },
+  {
+    "kanji": "小さい",
+    "romaji": "chiisai",
+    "english": "small",
+    "parts": { "type": "adjective", "group": "i-adjective" }
+  },
+  {
+    "kanji": "新しい",
+    "romaji": "atarashii",
+    "english": "new",
+    "parts": { "type": "adjective", "group": "i-adjective" }
+  },
+  {
+    "kanji": "古い",
+    "romaji": "furui",
+    "english": "old",
+    "parts": { "type": "adjective", "group": "i-adjective" }
+  },
+  {
+    "kanji": "美味しい",
+    "romaji": "oishii",
+    "english": "delicious",
+    "parts": { "type": "adjective", "group": "i-adjective" }
+  },
+  {
+    "kanji": "高い",
+    "romaji": "takai",
+    "english": "high / expensive",
+    "parts": { "type": "adjective", "group": "i-adjective" }
+  },
+  {
+    "kanji": "安い",
+    "romaji": "yasui",
+    "english": "cheap",
+    "parts": { "type": "adjective", "group": "i-adjective" }
+  },
+  {
+    "kanji": "静か",
+    "romaji": "shizuka",
+    "english": "quiet",
+    "parts": { "type": "adjective", "group": "na-adjective" }
+  },
+  {
+    "kanji": "元気",
+    "romaji": "genki",
+    "english": "energetic / healthy",
+    "parts": { "type": "adjective", "group": "na-adjective" }
+  },
+  {
+    "kanji": "好き",
+    "romaji": "suki",
+    "english": "liked / favorite",
+    "parts": { "type": "adjective", "group": "na-adjective" }
+  }
+]

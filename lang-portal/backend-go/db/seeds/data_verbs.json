@@ -1,0 +1,92 @@
+[
+  {
+    "kanji": "払う",
+    "romaji": "harau",
+    "english": "to pay",
+    "parts": { "type": "verb", "group": "godan" }
+  },
+  {
+    "kanji": "食べる",
+    "romaji": "taberu",
+    "english": "to eat",
+    "parts": { "type": "verb", "group": "ichidan" }
+  },
+  {
+    "kanji": "飲む",
+    "romaji": "nomu",
+    "english": "to drink",
+    "parts": { "type": "verb", "group": "godan" }
+  },
+  {
+    "kanji": "行く",
+    "romaji": "iku",
+    "english": "to go",
+    "parts": { "type": "verb", "group": "godan" }
+  },
+  {
+    "kanji": "来る",
+    "romaji": "kuru",
+    "english": "to come",
+    "parts": { "type": "verb", "group": "irregular" }
+  },
+  {
+    "kanji": "見る",
+    "romaji": "miru",
+    "english": "to see / to watch",
+    "parts": { "type": "verb", "group": "ichidan" }
+  },
+  {
+    "kanji": "聞く",
+    "romaji": "kiku",
+    "english": "to listen / to ask",
+    "parts": { "type": "verb", "group": "godan" }
+  },
+  {
+    "kanji": "話す",
+    "romaji": "hanasu",
+    "english": "to speak",
+    "parts": { "type": "verb", "group": "godan" }
+  },
+  {
+    "kanji": "書く",
+    "romaji": "kaku",
+    "english": "to write",
+    "parts": { "type": "verb", "group": "godan" }
+  },
+  {
+    "kanji": "読む",
+    "romaji": "yomu",
+    "english": "to read",
+    "parts": { "type": "verb", "group": "godan" }
+  },
+  {
+    "kanji": "買う",
+    "romaji": "kau",
+    "english": "to buy",
+    "parts": { "type": "verb", "group": "godan" }
+  },
+  {
+    "kanji": "出す",
+    "romaji": "dasu",
+    "english": "to put out / to take out",
+    "parts": { "type": "verb", "group": "godan" }
+  },
+  {
+    "kanji": "いる",
+    "romaji": "iru",
+    "english": "to exist (living things)",
+    "parts": { "type": "verb", "group": "ichidan" }
+  },
+  {
+    "kanji": "ある",
+    "romaji": "aru",
+    "english": "to exist (non-living things)",
+    "parts": { "type": "verb", "group": "godan" }
+  },
+  {
+    "kanji": "する",
+    "romaji": "suru",
+    "english": "to do",
+    "parts": { "type": "verb", "group": "irregular" }
+  }
+]

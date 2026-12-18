@@ -571,31 +571,29 @@ This task will initialize the sqlitee database called `words.db`
 ### Migrate Database
 This task will run a series of migrations sql files on the database
 
-Migrations live in the `migrations` folder.
-The migration files will be run in order in there file name.\
-The file name should looks like this :
+Migrations live in the `db/migrations` folder.
+The migration files will be run in order of their file name.
+The file names should look like this:
 
 ```sql
 0001_init.sql
-0002_create_words_table.sql
+0002_create_tables.sql
 ```
 
 ### Seed Database
 This task will import json files and transform them into target data for our database.
 
-All seed file live in the `seeds` folder.
-All seed file should be loaded.
+All seed files live in the `db/seeds` folder.
+All seed files should be loaded.
 
-In our task we should have the DSL to sepecific each seed file and its expected group word name.
+In our task we should have the DSL to specify each seed file and its expected group word name.
 
 ```json
 [
   {
     "kanji": "払う",
     "romaji": "harau",
-    "english": "to pay",
-  },
-
-  ```
+    "english": "to pay"
+  }
 ]
 ```

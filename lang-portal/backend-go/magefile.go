@@ -1,0 +1,66 @@
+//go:build mage
+
+package main
+
+import (
+	"fmt"
+
+	"github.com/magefile/mage/mg"
+	"lang-portal/internal/db"
+)
+
+// InitDB initializes the SQLite database file words.db.
+func InitDB() error {
+	if err := db.InitDB(db.DefaultDBPath); err != nil {
+		return err
+	}
+	fmt.Println("Initialized database:", db.DefaultDBPath)
+	return nil
+}
+
+// Migrate runs pending SQL migration files from db/migrations in filename order.
+func Migrate() error {
+	mg.Deps(InitDB)
+	database, err := db.Open(db.DefaultDBPath)
+	if err != nil {
+		return err
+	}
+	defer database.Close()
+
+	if err := db.Migrate(database, db.DefaultMigrationsDir); err != nil {
+		return err
+	}
+	fmt.Println("Migrations applied successfully from", db.DefaultMigrationsDir)
+	return nil
+}
+
+// Seed imports JSON seed files from db/seeds and populates groups, words, and study activities.
+func Seed() error {
+	mg.Deps(Migrate)
+	database, err := db.Open(db.DefaultDBPath)
+	if err != nil {
+		return err
+	}
+	defer database.Close()
+
+	if err := db.Seed(database, db.DefaultSeedsDir); err != nil {
+		return err
+	}
+	fmt.Println("Seed data imported successfully from", db.DefaultSeedsDir)
+	return nil
+}
+
+// FullReset drops all tables, re-runs migrations, and re-seeds the database.
+func FullReset() error {
+	database, err := db.Open(db.DefaultDBPath)
+	if err != nil {
+		return err
+	}
+	defer database.Close()
+
+	if err := db.FullReset(database, db.DefaultMigrationsDir, db.DefaultSeedsDir); err != nil {
+		return err
+	}
+	fmt.Println("Full database reset completed.")
+	return nil
+}
