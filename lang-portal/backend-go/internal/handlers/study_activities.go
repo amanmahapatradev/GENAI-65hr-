@@ -4,13 +4,12 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"lang-portal/internal/db"
 	"lang-portal/internal/models"
 )
 
 // GetStudyActivities handles GET /api/study_activities.
 func (h *Handler) GetStudyActivities(c *gin.Context) {
-	items, err := db.GetStudyActivities(h.DB)
+	items, err := h.Service.GetStudyActivities()
 	if err != nil {
 		respondError(c, err)
 		return
@@ -24,7 +23,7 @@ func (h *Handler) GetStudyActivityByID(c *gin.Context) {
 	if !ok {
 		return
 	}
-	item, err := db.GetStudyActivityByID(h.DB, id)
+	item, err := h.Service.GetStudyActivityByID(id)
 	if err != nil {
 		respondError(c, err)
 		return
@@ -38,7 +37,7 @@ func (h *Handler) GetStudyActivityStudySessions(c *gin.Context) {
 	if !ok {
 		return
 	}
-	res, err := db.GetStudyActivitySessions(h.DB, id, parsePage(c), db.DefaultPerPage)
+	res, err := h.Service.GetStudyActivitySessions(id, parsePage(c))
 	if err != nil {
 		respondError(c, err)
 		return
@@ -53,10 +52,45 @@ func (h *Handler) LaunchStudyActivity(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	created, err := db.CreateStudySession(h.DB, req.GroupID, req.StudyActivityID)
+	created, err := h.Service.LaunchStudyActivity(req.GroupID, req.StudyActivityID)
 	if err != nil {
 		respondError(c, err)
 		return
 	}
 	c.JSON(http.StatusCreated, created)
+}
+
+// UpdateStudyActivity handles PUT /api/study_activities/:id.
+func (h *Handler) UpdateStudyActivity(c *gin.Context) {
+	id, ok := parseID(c, "id")
+	if !ok {
+		return
+	}
+	var req models.UpdateStudyActivityRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	updated, err := h.Service.UpdateStudyActivity(id, req)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, updated)
+}
+
+// DeleteStudyActivity handles DELETE /api/study_activities/:id.
+func (h *Handler) DeleteStudyActivity(c *gin.Context) {
+	id, ok := parseID(c, "id")
+	if !ok {
+		return
+	}
+	if err := h.Service.DeleteStudyActivity(id); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, models.MessageResponse{
+		Success: true,
+		Message: "Study activity deleted",
+	})
 }

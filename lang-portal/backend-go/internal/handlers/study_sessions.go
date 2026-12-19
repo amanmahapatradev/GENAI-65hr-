@@ -4,13 +4,12 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"lang-portal/internal/db"
 	"lang-portal/internal/models"
 )
 
 // GetStudySessions handles GET /api/study_sessions.
 func (h *Handler) GetStudySessions(c *gin.Context) {
-	res, err := db.GetStudySessions(h.DB, parsePage(c), db.DefaultPerPage)
+	res, err := h.Service.GetStudySessions(parsePage(c))
 	if err != nil {
 		respondError(c, err)
 		return
@@ -24,7 +23,7 @@ func (h *Handler) GetStudySessionByID(c *gin.Context) {
 	if !ok {
 		return
 	}
-	session, err := db.GetStudySessionByID(h.DB, id)
+	session, err := h.Service.GetStudySessionByID(id)
 	if err != nil {
 		respondError(c, err)
 		return
@@ -38,7 +37,7 @@ func (h *Handler) GetStudySessionWords(c *gin.Context) {
 	if !ok {
 		return
 	}
-	res, err := db.GetStudySessionWords(h.DB, id, parsePage(c), db.DefaultPerPage)
+	res, err := h.Service.GetStudySessionWords(id, parsePage(c))
 	if err != nil {
 		respondError(c, err)
 		return
@@ -53,7 +52,7 @@ func (h *Handler) CreateStudySession(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	created, err := db.CreateStudySession(h.DB, req.GroupID, req.StudyActivityID)
+	created, err := h.Service.CreateStudySession(req.GroupID, req.StudyActivityID)
 	if err != nil {
 		respondError(c, err)
 		return
@@ -72,7 +71,7 @@ func (h *Handler) CreateSessionActivity(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	created, err := db.CreateSessionActivity(h.DB, sessionID, req.GroupID, req.StudyActivityID)
+	created, err := h.Service.CreateSessionActivity(sessionID, req.GroupID, req.StudyActivityID)
 	if err != nil {
 		respondError(c, err)
 		return
@@ -95,7 +94,7 @@ func (h *Handler) CreateWordReview(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	created, err := db.CreateWordReview(h.DB, sessionID, wordID, *req.Correct)
+	created, err := h.Service.CreateWordReview(sessionID, wordID, *req.Correct)
 	if err != nil {
 		respondError(c, err)
 		return
@@ -109,7 +108,8 @@ func (h *Handler) CreateActivityWordReview(c *gin.Context) {
 	if !ok {
 		return
 	}
-	if _, ok := parseID(c, "activity_id"); !ok {
+	activityID, ok := parseID(c, "activity_id")
+	if !ok {
 		return
 	}
 	var req models.ActivityWordReviewRequest
@@ -117,7 +117,7 @@ func (h *Handler) CreateActivityWordReview(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	created, err := db.CreateWordReview(h.DB, sessionID, req.WordID, *req.Correct)
+	created, err := h.Service.CreateActivityWordReview(sessionID, activityID, req.WordID, *req.Correct)
 	if err != nil {
 		respondError(c, err)
 		return

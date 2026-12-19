@@ -1,0 +1,10 @@
+{
+  "activities_file": "study_activities.json",
+  "word_groups": [
+    { "file": "data_verbs.json", "group": "Core Verbs" },
+    { "file": "data_adjectives.json", "group": "Core Adjectives" },
+    { "file": "data_greetings.json", "group": "Basic Greetings" },
+    { "file": "data_nouns.json", "group": "Everyday Nouns" },
+    { "file": "data_numbers.json", "group": "Numbers & Counting" }
+  ]
+}

@@ -2,61 +2,51 @@
   {
     "kanji": "こんにちは",
     "romaji": "konnichiwa",
-    "english": "hello",
-    "parts": { "type": "expression" }
+    "english": "hello"
   },
   {
     "kanji": "ありがとう",
     "romaji": "arigatou",
-    "english": "thank you",
-    "parts": { "type": "expression" }
+    "english": "thank you"
   },
   {
     "kanji": "おはよう",
     "romaji": "ohayou",
-    "english": "good morning",
-    "parts": { "type": "expression" }
+    "english": "good morning"
   },
   {
     "kanji": "こんばんは",
     "romaji": "konbanwa",
-    "english": "good evening",
-    "parts": { "type": "expression" }
+    "english": "good evening"
   },
   {
     "kanji": "すみません",
     "romaji": "sumimasen",
-    "english": "excuse me / sorry",
-    "parts": { "type": "expression" }
+    "english": "excuse me / sorry"
   },
   {
     "kanji": "はい",
     "romaji": "hai",
-    "english": "yes",
-    "parts": { "type": "expression" }
+    "english": "yes"
   },
   {
     "kanji": "いいえ",
     "romaji": "iie",
-    "english": "no",
-    "parts": { "type": "expression" }
+    "english": "no"
   },
   {
     "kanji": "さようなら",
     "romaji": "sayounara",
-    "english": "goodbye",
-    "parts": { "type": "expression" }
+    "english": "goodbye"
   },
   {
     "kanji": "お願いします",
     "romaji": "onegaishimasu",
-    "english": "please",
-    "parts": { "type": "expression" }
+    "english": "please"
   },
   {
     "kanji": "ごめんなさい",
     "romaji": "gomennasai",
-    "english": "I am sorry",
-    "parts": { "type": "expression" }
+    "english": "I am sorry"
   }
 ]

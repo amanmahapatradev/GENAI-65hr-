@@ -27,10 +27,40 @@ func Migrate() error {
 	}
 	defer database.Close()
 
-	if err := db.Migrate(database, db.DefaultMigrationsDir); err != nil {
+	applied, err := db.NewMigrator(database, db.DefaultMigrationsDir).Up()
+	if err != nil {
 		return err
 	}
-	fmt.Println("Migrations applied successfully from", db.DefaultMigrationsDir)
+	if len(applied) == 0 {
+		fmt.Println("No pending migrations.")
+		return nil
+	}
+	for _, name := range applied {
+		fmt.Println("Applied migration:", name)
+	}
+	return nil
+}
+
+// MigrateStatus prints applied and pending migrations from db/migrations.
+func MigrateStatus() error {
+	mg.Deps(InitDB)
+	database, err := db.Open(db.DefaultDBPath)
+	if err != nil {
+		return err
+	}
+	defer database.Close()
+
+	statuses, err := db.NewMigrator(database, db.DefaultMigrationsDir).Status()
+	if err != nil {
+		return err
+	}
+	for _, s := range statuses {
+		if s.Applied {
+			fmt.Printf("[applied] %s (%s)\n", s.Version, s.AppliedAt)
+		} else {
+			fmt.Printf("[pending] %s\n", s.Version)
+		}
+	}
 	return nil
 }
 
@@ -43,10 +73,14 @@ func Seed() error {
 	}
 	defer database.Close()
 
-	if err := db.Seed(database, db.DefaultSeedsDir); err != nil {
+	summary, err := db.NewSeeder(database, db.DefaultSeedsDir).Seed()
+	if err != nil {
 		return err
 	}
-	fmt.Println("Seed data imported successfully from", db.DefaultSeedsDir)
+	fmt.Printf(
+		"Seeded %d activities, %d groups, %d words from %d files (%v)\n",
+		summary.ActivitiesLoaded, summary.GroupsLoaded, summary.WordsLoaded, len(summary.FilesLoaded), summary.FilesLoaded,
+	)
 	return nil
 }
 

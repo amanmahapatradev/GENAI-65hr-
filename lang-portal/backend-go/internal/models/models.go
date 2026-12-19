@@ -1,7 +1,5 @@
 package models
 
-import "encoding/json"
-
 // Pagination holds standard page metadata for list endpoints.
 type Pagination struct {
 	CurrentPage  int `json:"current_page"`
@@ -44,7 +42,6 @@ type WordDetail struct {
 	Japanese string             `json:"japanese"`
 	Romaji   string             `json:"romaji"`
 	English  string             `json:"english"`
-	Parts    json.RawMessage    `json:"parts"`
 	Stats    WordStats          `json:"stats"`
 	Groups   []WordGroupSummary `json:"groups"`
 }
@@ -115,8 +112,8 @@ type QuickStats struct {
 
 // CreateStudySessionRequest captures input to create/launch a study session.
 type CreateStudySessionRequest struct {
-	GroupID         int `json:"group_id" binding:"required"`
-	StudyActivityID int `json:"study_activity_id" binding:"required"`
+	GroupID         int `json:"group_id" binding:"required,gt=0"`
+	StudyActivityID int `json:"study_activity_id" binding:"required,gt=0"`
 }
 
 // StudySessionCreated is returned when launching a study activity or session.
@@ -129,8 +126,8 @@ type StudySessionCreated struct {
 
 // CreateSessionActivityRequest captures input for POST /api/study_sessions/:id/activities.
 type CreateSessionActivityRequest struct {
-	GroupID         int `json:"group_id" binding:"required"`
-	StudyActivityID int `json:"study_activity_id"`
+	GroupID         int `json:"group_id" binding:"required,gt=0"`
+	StudyActivityID int `json:"study_activity_id" binding:"required,gt=0"`
 }
 
 // SessionActivityCreated is returned by POST /api/study_sessions/:id/activities.
@@ -148,7 +145,7 @@ type WordReviewRequest struct {
 
 // ActivityWordReviewRequest captures input for POST /api/study_sessions/:id/activities/:activity_id/reviews.
 type ActivityWordReviewRequest struct {
-	WordID  int   `json:"word_id" binding:"required"`
+	WordID  int   `json:"word_id" binding:"required,gt=0"`
 	Correct *bool `json:"correct" binding:"required"`
 }
 
@@ -165,4 +162,25 @@ type WordReviewResponse struct {
 type MessageResponse struct {
 	Success bool   `json:"success"`
 	Message string `json:"message"`
+}
+
+// UpsertWordRequest captures input for creating or updating a vocabulary word.
+type UpsertWordRequest struct {
+	Japanese string `json:"japanese" binding:"required"`
+	Romaji   string `json:"romaji" binding:"required"`
+	English  string `json:"english" binding:"required"`
+	GroupIDs *[]int `json:"group_ids"`
+}
+
+// UpsertGroupRequest captures input for creating or updating a word group.
+type UpsertGroupRequest struct {
+	Name string `json:"name" binding:"required"`
+}
+
+// UpdateStudyActivityRequest captures input for updating a catalog study activity.
+type UpdateStudyActivityRequest struct {
+	Name         string `json:"name" binding:"required"`
+	ThumbnailURL string `json:"thumbnail_url"`
+	Description  string `json:"description"`
+	URL          string `json:"url"`
 }

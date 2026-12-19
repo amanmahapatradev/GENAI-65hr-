@@ -1,0 +1,62 @@
+[
+  {
+    "kanji": "一",
+    "romaji": "ichi",
+    "english": "one"
+  },
+  {
+    "kanji": "二",
+    "romaji": "ni",
+    "english": "two"
+  },
+  {
+    "kanji": "三",
+    "romaji": "san",
+    "english": "three"
+  },
+  {
+    "kanji": "四",
+    "romaji": "yon",
+    "english": "four"
+  },
+  {
+    "kanji": "五",
+    "romaji": "go",
+    "english": "five"
+  },
+  {
+    "kanji": "六",
+    "romaji": "roku",
+    "english": "six"
+  },
+  {
+    "kanji": "七",
+    "romaji": "nana",
+    "english": "seven"
+  },
+  {
+    "kanji": "八",
+    "romaji": "hachi",
+    "english": "eight"
+  },
+  {
+    "kanji": "九",
+    "romaji": "kyuu",
+    "english": "nine"
+  },
+  {
+    "kanji": "十",
+    "romaji": "juu",
+    "english": "ten"
+  },
+  {
+    "kanji": "百",
+    "romaji": "hyaku",
+    "english": "hundred"
+  },
+  {
+    "kanji": "千",
+    "romaji": "sen",
+    "english": "thousand"
+  }
+]

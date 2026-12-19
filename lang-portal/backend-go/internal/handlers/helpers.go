@@ -1,29 +1,22 @@
 package handlers
 
 import (
-	"database/sql"
 	"errors"
 	"net/http"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
-	"lang-portal/internal/db"
+	"lang-portal/internal/service"
 )
 
-// Handler groups database access and directory paths for HTTP route handlers.
+// Handler exposes HTTP route handlers backed by the application service layer.
 type Handler struct {
-	DB            *sql.DB
-	MigrationsDir string
-	SeedsDir      string
+	Service *service.Service
 }
 
-// New creates a Handler backed by the provided SQLite database.
-func New(database *sql.DB, migrationsDir, seedsDir string) *Handler {
-	return &Handler{
-		DB:            database,
-		MigrationsDir: migrationsDir,
-		SeedsDir:      seedsDir,
-	}
+// New creates a Handler backed by the provided Service.
+func New(svc *service.Service) *Handler {
+	return &Handler{Service: svc}
 }
 
 func parseID(c *gin.Context, param string) (int, bool) {
@@ -44,8 +37,12 @@ func parsePage(c *gin.Context) int {
 }
 
 func respondError(c *gin.Context, err error) {
-	if errors.Is(err, db.ErrNotFound) {
+	if errors.Is(err, service.ErrNotFound) {
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		return
+	}
+	if errors.Is(err, service.ErrConflict) {
+		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 		return
 	}
 	c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})

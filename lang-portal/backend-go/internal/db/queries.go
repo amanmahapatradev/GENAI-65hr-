@@ -2,8 +2,8 @@ package db
 
 import (
 	"database/sql"
-	"encoding/json"
 	"errors"
+	"strings"
 	"time"
 
 	"lang-portal/internal/models"
@@ -11,7 +11,14 @@ import (
 
 const DefaultPerPage = 100
 
-var ErrNotFound = errors.New("record not found")
+var (
+	ErrNotFound = errors.New("record not found")
+	ErrConflict = errors.New("record already exists")
+)
+
+func isUniqueConstraintErr(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "UNIQUE constraint failed")
+}
 
 func buildPagination(page, totalItems, perPage int) models.Pagination {
 	if page < 1 {
@@ -121,6 +128,9 @@ func GetQuickStats(database *sql.DB) (models.QuickStats, error) {
 		if d, err := time.Parse("2006-01-02", ds); err == nil {
 			dates = append(dates, d)
 		}
+	}
+	if err := rows.Err(); err != nil {
+		return q, err
 	}
 	if len(dates) > 0 {
 		streak := 1
@@ -295,31 +305,25 @@ func GetWords(database *sql.DB, page, perPage int) (models.PaginatedResponse[mod
 // GetWordByID returns full details, stats, and groups for a single word.
 func GetWordByID(database *sql.DB, id int) (*models.WordDetail, error) {
 	var detail models.WordDetail
-	var partsRaw string
 	err := database.QueryRow(`
 		SELECT
 			w.id,
 			w.japanese,
 			w.romaji,
 			w.english,
-			w.parts,
 			COALESCE(SUM(CASE WHEN wri.correct = 1 THEN 1 ELSE 0 END), 0),
 			COALESCE(SUM(CASE WHEN wri.correct = 0 THEN 1 ELSE 0 END), 0)
 		FROM words w
 		LEFT JOIN word_review_items wri ON wri.word_id = w.id
 		WHERE w.id = ?
 		GROUP BY w.id
-	`, id).Scan(&detail.ID, &detail.Japanese, &detail.Romaji, &detail.English, &partsRaw, &detail.Stats.CorrectCount, &detail.Stats.WrongCount)
+	`, id).Scan(&detail.ID, &detail.Japanese, &detail.Romaji, &detail.English, &detail.Stats.CorrectCount, &detail.Stats.WrongCount)
 	if err == sql.ErrNoRows {
 		return nil, ErrNotFound
 	}
 	if err != nil {
 		return nil, err
 	}
-	if !json.Valid([]byte(partsRaw)) || partsRaw == "" {
-		partsRaw = "{}"
-	}
-	detail.Parts = json.RawMessage(partsRaw)
 
 	rows, err := database.Query(`
 		SELECT g.id, g.name
@@ -547,8 +551,8 @@ func CreateSessionActivity(database *sql.DB, sessionID, groupID, activityID int)
 	if _, err := GetGroupByID(database, groupID); err != nil {
 		return nil, err
 	}
-	if activityID <= 0 {
-		activityID = 1
+	if _, err := GetStudyActivityByID(database, activityID); err != nil {
+		return nil, err
 	}
 
 	res, err := database.Exec(
@@ -570,6 +574,22 @@ func CreateSessionActivity(database *sql.DB, sessionID, groupID, activityID int)
 	}
 	out.CreatedAt = formatTime(out.CreatedAt)
 	return &out, nil
+}
+
+// EnsureSessionActivityExists verifies that activityID refers to either a
+// study_session_activities row belonging to sessionID or a catalog study_activities row.
+func EnsureSessionActivityExists(database *sql.DB, sessionID, activityID int) error {
+	var exists int
+	err := database.QueryRow(`
+		SELECT 1 FROM study_session_activities WHERE id = ? AND study_session_id = ?
+		UNION
+		SELECT 1 FROM study_activities WHERE id = ?
+		LIMIT 1
+	`, activityID, sessionID, activityID).Scan(&exists)
+	if err == sql.ErrNoRows {
+		return ErrNotFound
+	}
+	return err
 }
 
 // CreateWordReview records whether a practiced word in a study session was correct.
@@ -605,4 +625,167 @@ func CreateWordReview(database *sql.DB, sessionID, wordID int, correct bool) (*m
 		Correct:        correct,
 		CreatedAt:      formatTime(createdAt),
 	}, nil
+}
+
+func replaceWordGroups(tx *sql.Tx, wordID int, groupIDs []int) error {
+	if _, err := tx.Exec(`DELETE FROM words_groups WHERE word_id = ?`, wordID); err != nil {
+		return err
+	}
+	for _, gid := range groupIDs {
+		if gid <= 0 {
+			return ErrNotFound
+		}
+		var exists int
+		if err := tx.QueryRow(`SELECT COUNT(1) FROM groups WHERE id = ?`, gid).Scan(&exists); err != nil {
+			return err
+		}
+		if exists == 0 {
+			return ErrNotFound
+		}
+		if _, err := tx.Exec(`INSERT OR IGNORE INTO words_groups (word_id, group_id) VALUES (?, ?)`, wordID, gid); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// CreateWord inserts a new vocabulary word and optionally links it to groups.
+func CreateWord(database *sql.DB, req models.UpsertWordRequest) (*models.WordDetail, error) {
+	tx, err := database.Begin()
+	if err != nil {
+		return nil, err
+	}
+	res, err := tx.Exec(
+		`INSERT INTO words (japanese, romaji, english) VALUES (?, ?, ?)`,
+		strings.TrimSpace(req.Japanese), strings.TrimSpace(req.Romaji), strings.TrimSpace(req.English),
+	)
+	if err != nil {
+		_ = tx.Rollback()
+		return nil, err
+	}
+	id64, _ := res.LastInsertId()
+	wordID := int(id64)
+	if req.GroupIDs != nil {
+		if err := replaceWordGroups(tx, wordID, *req.GroupIDs); err != nil {
+			_ = tx.Rollback()
+			return nil, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return GetWordByID(database, wordID)
+}
+
+// UpdateWord updates an existing vocabulary word and optionally replaces its groups.
+func UpdateWord(database *sql.DB, id int, req models.UpsertWordRequest) (*models.WordDetail, error) {
+	tx, err := database.Begin()
+	if err != nil {
+		return nil, err
+	}
+	res, err := tx.Exec(
+		`UPDATE words SET japanese = ?, romaji = ?, english = ? WHERE id = ?`,
+		strings.TrimSpace(req.Japanese), strings.TrimSpace(req.Romaji), strings.TrimSpace(req.English), id,
+	)
+	if err != nil {
+		_ = tx.Rollback()
+		return nil, err
+	}
+	affected, _ := res.RowsAffected()
+	if affected == 0 {
+		_ = tx.Rollback()
+		return nil, ErrNotFound
+	}
+	if req.GroupIDs != nil {
+		if err := replaceWordGroups(tx, id, *req.GroupIDs); err != nil {
+			_ = tx.Rollback()
+			return nil, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return GetWordByID(database, id)
+}
+
+// DeleteWord deletes a vocabulary word by ID.
+func DeleteWord(database *sql.DB, id int) error {
+	res, err := database.Exec(`DELETE FROM words WHERE id = ?`, id)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+// CreateGroup creates a new vocabulary group.
+func CreateGroup(database *sql.DB, name string) (*models.GroupDetail, error) {
+	res, err := database.Exec(`INSERT INTO groups (name) VALUES (?)`, strings.TrimSpace(name))
+	if err != nil {
+		if isUniqueConstraintErr(err) {
+			return nil, ErrConflict
+		}
+		return nil, err
+	}
+	id64, _ := res.LastInsertId()
+	return GetGroupByID(database, int(id64))
+}
+
+// UpdateGroup renames an existing vocabulary group.
+func UpdateGroup(database *sql.DB, id int, name string) (*models.GroupDetail, error) {
+	res, err := database.Exec(`UPDATE groups SET name = ? WHERE id = ?`, strings.TrimSpace(name), id)
+	if err != nil {
+		if isUniqueConstraintErr(err) {
+			return nil, ErrConflict
+		}
+		return nil, err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return nil, ErrNotFound
+	}
+	return GetGroupByID(database, id)
+}
+
+// DeleteGroup removes a vocabulary group by ID.
+func DeleteGroup(database *sql.DB, id int) error {
+	res, err := database.Exec(`DELETE FROM groups WHERE id = ?`, id)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+// UpdateStudyActivity updates a study activity's catalog metadata.
+func UpdateStudyActivity(database *sql.DB, id int, req models.UpdateStudyActivityRequest) (*models.StudyActivity, error) {
+	res, err := database.Exec(
+		`UPDATE study_activities SET name = ?, thumbnail_url = ?, description = ?, url = ? WHERE id = ?`,
+		strings.TrimSpace(req.Name), strings.TrimSpace(req.ThumbnailURL), strings.TrimSpace(req.Description), strings.TrimSpace(req.URL), id,
+	)
+	if err != nil {
+		if isUniqueConstraintErr(err) {
+			return nil, ErrConflict
+		}
+		return nil, err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return nil, ErrNotFound
+	}
+	return GetStudyActivityByID(database, id)
+}
+
+// DeleteStudyActivity deletes a catalog study activity by ID.
+func DeleteStudyActivity(database *sql.DB, id int) error {
+	res, err := database.Exec(`DELETE FROM study_activities WHERE id = ?`, id)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrNotFound
+	}
+	return nil
 }

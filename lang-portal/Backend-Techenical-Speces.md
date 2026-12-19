@@ -69,7 +69,6 @@ We have the folowing tables:
   - japanese (string)
   - romaji (string)
   - english (string)
-  - parts (json)
 
 - words_groups - join table for words and groups many-to-many
 
@@ -258,7 +257,7 @@ Returns a paginated list of all vocabulary words (100 items per page via `?page=
 
 #### `GET /api/words/:id`
 
-Returns a single vocabulary word with its breakdown parts, study statistics, and associated groups.
+Returns a single vocabulary word with its study statistics and associated groups.
 
 ```json
 {
@@ -266,7 +265,6 @@ Returns a single vocabulary word with its breakdown parts, study statistics, and
   "japanese": "こんにちは",
   "romaji": "konnichiwa",
   "english": "hello",
-  "parts": {},
   "stats": {
     "correct_count": 5,
     "wrong_count": 2

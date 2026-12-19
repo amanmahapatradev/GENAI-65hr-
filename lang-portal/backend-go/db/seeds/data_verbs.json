@@ -2,91 +2,76 @@
   {
     "kanji": "払う",
     "romaji": "harau",
-    "english": "to pay",
-    "parts": { "type": "verb", "group": "godan" }
+    "english": "to pay"
   },
   {
     "kanji": "食べる",
     "romaji": "taberu",
-    "english": "to eat",
-    "parts": { "type": "verb", "group": "ichidan" }
+    "english": "to eat"
   },
   {
     "kanji": "飲む",
     "romaji": "nomu",
-    "english": "to drink",
-    "parts": { "type": "verb", "group": "godan" }
+    "english": "to drink"
   },
   {
     "kanji": "行く",
     "romaji": "iku",
-    "english": "to go",
-    "parts": { "type": "verb", "group": "godan" }
+    "english": "to go"
   },
   {
     "kanji": "来る",
     "romaji": "kuru",
-    "english": "to come",
-    "parts": { "type": "verb", "group": "irregular" }
+    "english": "to come"
   },
   {
     "kanji": "見る",
     "romaji": "miru",
-    "english": "to see / to watch",
-    "parts": { "type": "verb", "group": "ichidan" }
+    "english": "to see / to watch"
   },
   {
     "kanji": "聞く",
     "romaji": "kiku",
-    "english": "to listen / to ask",
-    "parts": { "type": "verb", "group": "godan" }
+    "english": "to listen / to ask"
   },
   {
     "kanji": "話す",
     "romaji": "hanasu",
-    "english": "to speak",
-    "parts": { "type": "verb", "group": "godan" }
+    "english": "to speak"
   },
   {
     "kanji": "書く",
     "romaji": "kaku",
-    "english": "to write",
-    "parts": { "type": "verb", "group": "godan" }
+    "english": "to write"
   },
   {
     "kanji": "読む",
     "romaji": "yomu",
-    "english": "to read",
-    "parts": { "type": "verb", "group": "godan" }
+    "english": "to read"
   },
   {
     "kanji": "買う",
     "romaji": "kau",
-    "english": "to buy",
-    "parts": { "type": "verb", "group": "godan" }
+    "english": "to buy"
   },
   {
     "kanji": "出す",
     "romaji": "dasu",
-    "english": "to put out / to take out",
-    "parts": { "type": "verb", "group": "godan" }
+    "english": "to put out / to take out"
   },
   {
     "kanji": "いる",
     "romaji": "iru",
-    "english": "to exist (living things)",
-    "parts": { "type": "verb", "group": "ichidan" }
+    "english": "to exist (living things)"
   },
   {
     "kanji": "ある",
     "romaji": "aru",
-    "english": "to exist (non-living things)",
-    "parts": { "type": "verb", "group": "godan" }
+    "english": "to exist (non-living things)"
   },
   {
     "kanji": "する",
     "romaji": "suru",
-    "english": "to do",
-    "parts": { "type": "verb", "group": "irregular" }
+    "english": "to do"
   }
 ]

@@ -5,8 +5,7 @@ CREATE TABLE IF NOT EXISTS words (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     japanese TEXT NOT NULL,
     romaji TEXT NOT NULL,
-    english TEXT NOT NULL,
-    parts TEXT NOT NULL DEFAULT '{}'
+    english TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS groups (

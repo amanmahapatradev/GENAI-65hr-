@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/gin-gonic/gin"
@@ -143,7 +144,177 @@ func TestAllEndpointsEndToEnd(t *testing.T) {
 		t.Fatalf("decode words: %v", err)
 	}
 	pag := wordsResp["pagination"].(map[string]any)
-	if int(pag["total_items"].(float64)) != 35 {
-		t.Fatalf("expected 35 seeded words after full_reset, got %v", pag["total_items"])
+	if int(pag["total_items"].(float64)) != 62 {
+		t.Fatalf("expected 62 seeded words after full_reset, got %v", pag["total_items"])
 	}
+}
+
+func TestJSONErrorsAndValidation(t *testing.T) {
+	r, cleanup := setupTestServer(t)
+	defer cleanup()
+
+	// Unknown route returns JSON 404.
+	w := doReq(t, r, http.MethodGet, "/api/does_not_exist", nil)
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("unknown route: got %d, want 404", w.Code)
+	}
+	if ct := w.Header().Get("Content-Type"); !strings.Contains(ct, "application/json") {
+		t.Fatalf("unknown route content-type: got %q, want JSON", ct)
+	}
+
+	// Disallowed method returns JSON 405.
+	w = doReq(t, r, http.MethodDelete, "/api/words", nil)
+	if w.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("wrong method: got %d, want 405", w.Code)
+	}
+	if ct := w.Header().Get("Content-Type"); !strings.Contains(ct, "application/json") {
+		t.Fatalf("wrong method content-type: got %q, want JSON", ct)
+	}
+
+	// Create valid session first.
+	w = doReq(t, r, http.MethodPost, "/api/study_sessions", map[string]int{"group_id": 1, "study_activity_id": 1})
+	if w.Code != http.StatusCreated {
+		t.Fatalf("create session: got %d, body=%s", w.Code, w.Body.String())
+	}
+
+	// Negative IDs fail validation with 400.
+	w = doReq(t, r, http.MethodPost, "/api/study_sessions", map[string]int{"group_id": -1, "study_activity_id": 1})
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("negative group_id: got %d, want 400", w.Code)
+	}
+
+	// Missing study_activity_id on session activity creation returns 400.
+	w = doReq(t, r, http.MethodPost, "/api/study_sessions/1/activities", map[string]int{"group_id": 1})
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("missing study_activity_id: got %d, want 400", w.Code)
+	}
+
+	// Nonexistent study_activity_id returns 404.
+	w = doReq(t, r, http.MethodPost, "/api/study_sessions/1/activities", map[string]int{"group_id": 1, "study_activity_id": 9999})
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("nonexistent study_activity_id: got %d, want 404", w.Code)
+	}
+
+	// Nonexistent activity_id on activity review route returns 404.
+	w = doReq(t, r, http.MethodPost, "/api/study_sessions/1/activities/9999/reviews", map[string]any{"word_id": 1, "correct": true})
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("nonexistent activity_id review: got %d, want 404", w.Code)
+	}
+}
+
+func TestFrontendAliasesAndCRUD(t *testing.T) {
+	r, cleanup := setupTestServer(t)
+	defer cleanup()
+
+	// Create a session and review so dashboard & session alias endpoints return 200.
+	w := doReq(t, r, http.MethodPost, "/api/study_sessions", map[string]int{"group_id": 1, "study_activity_id": 1})
+	if w.Code != http.StatusCreated {
+		t.Fatalf("create session: got %d, body=%s", w.Code, w.Body.String())
+	}
+	w = doReq(t, r, http.MethodPost, "/api/study_sessions/1/words/1/review", map[string]bool{"correct": true})
+	if w.Code != http.StatusCreated {
+		t.Fatalf("review word: got %d, body=%s", w.Code, w.Body.String())
+	}
+
+	// Frontend compatibility aliases.
+	for _, path := range []string{
+		"/dashboard/last_study_session",
+		"/dashboard/study-progress",
+		"/dashboard/quick-stats",
+		"/api/study-sessions/1",
+		"/api/study-sessions/1/words",
+	} {
+		w = doReq(t, r, http.MethodGet, path, nil)
+		if w.Code != http.StatusOK {
+			t.Fatalf("GET alias %s: got %d, body=%s", path, w.Code, w.Body.String())
+		}
+	}
+
+	// Groups CRUD + duplicate conflict.
+	w = doReq(t, r, http.MethodPost, "/api/groups", map[string]string{"name": "Travel Phrases"})
+	if w.Code != http.StatusCreated {
+		t.Fatalf("POST /api/groups: got %d, body=%s", w.Code, w.Body.String())
+	}
+	var createdGroup map[string]any
+	if err := json.Unmarshal(w.Body.Bytes(), &createdGroup); err != nil {
+		t.Fatalf("decode group: %v", err)
+	}
+	gid := int(createdGroup["id"].(float64))
+
+	w = doReq(t, r, http.MethodPost, "/api/groups", map[string]string{"name": "Travel Phrases"})
+	if w.Code != http.StatusConflict {
+		t.Fatalf("duplicate group: got %d, want 409", w.Code)
+	}
+
+	w = doReq(t, r, http.MethodPut, "/api/groups/"+jsonNumber(gid), map[string]string{"name": "Travel & Transit"})
+	if w.Code != http.StatusOK {
+		t.Fatalf("PUT /api/groups/:id: got %d, body=%s", w.Code, w.Body.String())
+	}
+
+	// Words CRUD (including linking to the new group).
+	w = doReq(t, r, http.MethodPost, "/api/words", map[string]any{
+		"japanese":  "切符",
+		"romaji":    "kippu",
+		"english":   "ticket",
+		"group_ids": []int{gid},
+	})
+	if w.Code != http.StatusCreated {
+		t.Fatalf("POST /api/words: got %d, body=%s", w.Code, w.Body.String())
+	}
+	var createdWord map[string]any
+	if err := json.Unmarshal(w.Body.Bytes(), &createdWord); err != nil {
+		t.Fatalf("decode word: %v", err)
+	}
+	wid := int(createdWord["id"].(float64))
+
+	w = doReq(t, r, http.MethodPut, "/api/words/"+jsonNumber(wid), map[string]any{
+		"japanese": "切符",
+		"romaji":   "kippu",
+		"english":  "train ticket",
+	})
+	if w.Code != http.StatusOK {
+		t.Fatalf("PUT /api/words/:id: got %d, body=%s", w.Code, w.Body.String())
+	}
+
+	w = doReq(t, r, http.MethodDelete, "/api/words/"+jsonNumber(wid), nil)
+	if w.Code != http.StatusOK {
+		t.Fatalf("DELETE /api/words/:id: got %d, body=%s", w.Code, w.Body.String())
+	}
+	w = doReq(t, r, http.MethodGet, "/api/words/"+jsonNumber(wid), nil)
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("GET deleted word: got %d, want 404", w.Code)
+	}
+
+	w = doReq(t, r, http.MethodDelete, "/api/groups/"+jsonNumber(gid), nil)
+	if w.Code != http.StatusOK {
+		t.Fatalf("DELETE /api/groups/:id: got %d, body=%s", w.Code, w.Body.String())
+	}
+
+	// Study Activities PUT & DELETE (keeping POST /api/study_activities as session launcher).
+	w = doReq(t, r, http.MethodPut, "/api/study_activities/4", map[string]string{
+		"name":          "Kanji Writing",
+		"thumbnail_url": "https://example.com/kw.png",
+		"description":   "Updated description",
+		"url":           "http://localhost:5173/apps/kanji-writing",
+	})
+	if w.Code != http.StatusOK {
+		t.Fatalf("PUT /api/study_activities/4: got %d, body=%s", w.Code, w.Body.String())
+	}
+	w = doReq(t, r, http.MethodPut, "/api/study_activities/4", map[string]string{"name": "Typing Tutor"})
+	if w.Code != http.StatusConflict {
+		t.Fatalf("duplicate activity name: got %d, want 409", w.Code)
+	}
+	w = doReq(t, r, http.MethodDelete, "/api/study_activities/4", nil)
+	if w.Code != http.StatusOK {
+		t.Fatalf("DELETE /api/study_activities/4: got %d, body=%s", w.Code, w.Body.String())
+	}
+	w = doReq(t, r, http.MethodGet, "/api/study_activities/4", nil)
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("GET deleted activity: got %d, want 404", w.Code)
+	}
+}
+
+func jsonNumber(n int) string {
+	b, _ := json.Marshal(n)
+	return string(b)
 }
