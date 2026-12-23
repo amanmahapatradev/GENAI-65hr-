@@ -39,8 +39,14 @@ func Open(dbPath string) (*sql.DB, error) {
 	return database, nil
 }
 
-// InitDB initializes the SQLite database file on disk if it does not already exist.
+// InitDB initializes the SQLite database file on disk and creates all schema tables
+// by applying SQL migrations from DefaultMigrationsDir (schema only, no seed data).
 func InitDB(dbPath string) error {
+	return InitDBWithMigrations(dbPath, DefaultMigrationsDir)
+}
+
+// InitDBWithMigrations initializes dbPath and creates all schema tables using migrationsDir.
+func InitDBWithMigrations(dbPath, migrationsDir string) error {
 	dir := filepath.Dir(dbPath)
 	if dir != "" && dir != "." {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -51,7 +57,12 @@ func InitDB(dbPath string) error {
 	if err != nil {
 		return err
 	}
-	return database.Close()
+	defer database.Close()
+
+	if err := Migrate(database, migrationsDir); err != nil {
+		return fmt.Errorf("create schema tables: %w", err)
+	}
+	return nil
 }
 
 // Migrate executes all pending .sql files in migrationsDir in ascending filename order.

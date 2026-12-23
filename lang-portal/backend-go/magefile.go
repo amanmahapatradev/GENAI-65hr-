@@ -9,18 +9,17 @@ import (
 	"lang-portal/internal/db"
 )
 
-// InitDB initializes the SQLite database file words.db.
+// InitDB initializes the SQLite database file words.db and creates all schema tables.
 func InitDB() error {
 	if err := db.InitDB(db.DefaultDBPath); err != nil {
 		return err
 	}
-	fmt.Println("Initialized database:", db.DefaultDBPath)
+	fmt.Println("Initialized database and created tables:", db.DefaultDBPath)
 	return nil
 }
 
 // Migrate runs pending SQL migration files from db/migrations in filename order.
 func Migrate() error {
-	mg.Deps(InitDB)
 	database, err := db.Open(db.DefaultDBPath)
 	if err != nil {
 		return err
@@ -43,7 +42,6 @@ func Migrate() error {
 
 // MigrateStatus prints applied and pending migrations from db/migrations.
 func MigrateStatus() error {
-	mg.Deps(InitDB)
 	database, err := db.Open(db.DefaultDBPath)
 	if err != nil {
 		return err
