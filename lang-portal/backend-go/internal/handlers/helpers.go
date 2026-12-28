@@ -37,6 +37,10 @@ func parsePage(c *gin.Context) int {
 }
 
 func respondError(c *gin.Context, err error) {
+	if errors.Is(err, service.ErrInvalidInput) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
 	if errors.Is(err, service.ErrNotFound) {
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 		return

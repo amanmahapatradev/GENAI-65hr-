@@ -15,6 +15,9 @@ var ErrNotFound = db.ErrNotFound
 // ErrConflict is returned when creating or updating violates a uniqueness constraint.
 var ErrConflict = db.ErrConflict
 
+// ErrInvalidInput is returned when a caller provides invalid or blank input values.
+var ErrInvalidInput = db.ErrInvalidInput
+
 // Service coordinates business logic and database operations for the portal API.
 type Service struct {
 	db            *sql.DB

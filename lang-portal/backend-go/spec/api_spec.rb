@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative 'spec_helper'
+
 RSpec.describe 'Lang Portal API' do
   before(:all) do
     res = api_request(:post, '/api/full_reset')
@@ -115,12 +117,29 @@ RSpec.describe 'Lang Portal API' do
       data = expect_json_status(api_request(:get, '/api/words?page=1'), 200)
       expect_pagination(data)
       expect(data['pagination']['total_items']).to eq(62)
-      expect(data['items'].first).to include('id', 'japanese', 'romaji', 'english', 'correct_count', 'wrong_count')
+      expect(data['items'].size).to eq(62)
+      expect(data['items'].first).to include(
+        'id' => be_a(Integer),
+        'japanese' => be_a(String),
+        'romaji' => be_a(String),
+        'english' => be_a(String),
+        'correct_count' => be_a(Integer),
+        'wrong_count' => be_a(Integer)
+      )
     end
 
     it 'returns a single word without parts via GET /api/words/:id' do
       data = expect_json_status(api_request(:get, '/api/words/1'), 200)
-      expect(data).to include('id' => 1, 'japanese' => '払う', 'romaji' => 'harau', 'english' => 'to pay', 'stats' => be_a(Hash), 'groups' => be_an(Array))
+      expect(data).to include(
+        'id' => 1,
+        'japanese' => '払う',
+        'romaji' => 'harau',
+        'english' => 'to pay',
+        'stats' => a_hash_including('correct_count' => be_a(Integer), 'wrong_count' => be_a(Integer)),
+        'groups' => be_an(Array)
+      )
+      expect(data['groups']).not_to be_empty
+      expect(data['groups'].first).to include('id' => be_a(Integer), 'name' => be_a(String))
       expect(data).not_to have_key('parts')
     end
 
@@ -153,7 +172,12 @@ RSpec.describe 'Lang Portal API' do
       data = expect_json_status(api_request(:get, '/api/groups?page=1'), 200)
       expect_pagination(data)
       expect(data['pagination']['total_items']).to eq(5)
-      expect(data['items'].first).to include('id', 'name', 'word_count')
+      expect(data['items'].size).to eq(5)
+      expect(data['items'].first).to include(
+        'id' => be_a(Integer),
+        'name' => be_a(String),
+        'word_count' => be_a(Integer)
+      )
     end
 
     it 'returns a single group via GET /api/groups/:id' do
@@ -161,15 +185,44 @@ RSpec.describe 'Lang Portal API' do
       expect(data).to include('id' => 1, 'name' => 'Core Verbs', 'stats' => { 'total_word_count' => 15 })
     end
 
+    it 'returns 404 for nonexistent GET /api/groups/9999' do
+      data = expect_json_status(api_request(:get, '/api/groups/9999'), 404)
+      expect(data).to include('error')
+    end
+
     it 'lists words in a group via GET /api/groups/:id/words' do
       data = expect_json_status(api_request(:get, '/api/groups/1/words?page=1'), 200)
       expect_pagination(data)
       expect(data['pagination']['total_items']).to eq(15)
+      expect(data['items'].size).to eq(15)
+      expect(data['items'].first).to include(
+        'id' => be_a(Integer),
+        'japanese' => be_a(String),
+        'romaji' => be_a(String),
+        'english' => be_a(String),
+        'correct_count' => be_a(Integer),
+        'wrong_count' => be_a(Integer)
+      )
     end
 
     it 'lists study sessions in a group via GET /api/groups/:id/study_sessions' do
+      empty_data = expect_json_status(api_request(:get, '/api/groups/1/study_sessions?page=1'), 200)
+      expect_pagination(empty_data)
+
+      expect_json_status(api_request(:post, '/api/study_sessions', { group_id: 1, study_activity_id: 1 }), 201)
       data = expect_json_status(api_request(:get, '/api/groups/1/study_sessions?page=1'), 200)
       expect_pagination(data)
+      expect(data['pagination']['total_items']).to eq(1)
+      expect(data['items'].first).to include(
+        'id' => be_a(Integer),
+        'activity_name' => 'Typing Tutor',
+        'group_name' => 'Core Verbs',
+        'start_time' => be_a(String),
+        'end_time' => be_a(String),
+        'review_items_count' => be_a(Integer)
+      )
+    ensure
+      api_request(:post, '/api/reset_history')
     end
 
     it 'returns 409 JSON for a duplicate group' do

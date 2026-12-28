@@ -314,6 +314,73 @@ func TestFrontendAliasesAndCRUD(t *testing.T) {
 	}
 }
 
+func TestValidationAndStaleStreak(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	tempDB := filepath.Join(t.TempDir(), "validation_test.db")
+	database, err := db.Open(tempDB)
+	if err != nil {
+		t.Fatalf("open db: %v", err)
+	}
+	defer database.Close()
+	if err := db.Migrate(database, db.DefaultMigrationsDir); err != nil {
+		t.Fatalf("migrate: %v", err)
+	}
+	if err := db.Seed(database, db.DefaultSeedsDir); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	r := setupRouter(database, db.DefaultMigrationsDir, db.DefaultSeedsDir)
+
+	// Whitespace-only required fields return 400.
+	w := doReq(t, r, http.MethodPost, "/api/groups", map[string]string{"name": "   "})
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("whitespace group name: got %d, want 400; body=%s", w.Code, w.Body.String())
+	}
+	w = doReq(t, r, http.MethodPost, "/api/words", map[string]any{"japanese": "  ", "romaji": "a", "english": "b"})
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("whitespace word japanese: got %d, want 400; body=%s", w.Code, w.Body.String())
+	}
+	w = doReq(t, r, http.MethodPut, "/api/study_activities/4", map[string]string{"name": "\t "})
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("whitespace activity name: got %d, want 400; body=%s", w.Code, w.Body.String())
+	}
+
+	// Non-positive group_ids return 400; nonexistent positive IDs return 404.
+	w = doReq(t, r, http.MethodPost, "/api/words", map[string]any{
+		"japanese":  "空",
+		"romaji":    "sora",
+		"english":   "sky",
+		"group_ids": []int{0},
+	})
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("invalid group_ids [0]: got %d, want 400; body=%s", w.Code, w.Body.String())
+	}
+	w = doReq(t, r, http.MethodPost, "/api/words", map[string]any{
+		"japanese":  "空",
+		"romaji":    "sora",
+		"english":   "sky",
+		"group_ids": []int{9999},
+	})
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("missing group_ids [9999]: got %d, want 404; body=%s", w.Code, w.Body.String())
+	}
+
+	// Consecutive sessions from 10 and 9 days ago must report streak 0.
+	if _, err := database.Exec(`INSERT INTO study_sessions (group_id, study_activity_id, created_at) VALUES (1, 1, datetime('now', '-10 days')), (1, 1, datetime('now', '-9 days'))`); err != nil {
+		t.Fatalf("insert stale sessions: %v", err)
+	}
+	w = doReq(t, r, http.MethodGet, "/api/dashboard/quick_stats", nil)
+	if w.Code != http.StatusOK {
+		t.Fatalf("quick_stats: got %d, body=%s", w.Code, w.Body.String())
+	}
+	var stats map[string]any
+	if err := json.Unmarshal(w.Body.Bytes(), &stats); err != nil {
+		t.Fatalf("decode stats: %v", err)
+	}
+	if int(stats["study_streak_days"].(float64)) != 0 {
+		t.Fatalf("stale streak: got %v, want 0", stats["study_streak_days"])
+	}
+}
+
 func jsonNumber(n int) string {
 	b, _ := json.Marshal(n)
 	return string(b)

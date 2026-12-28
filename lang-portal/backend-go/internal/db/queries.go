@@ -12,8 +12,9 @@ import (
 const DefaultPerPage = 100
 
 var (
-	ErrNotFound = errors.New("record not found")
-	ErrConflict = errors.New("record already exists")
+	ErrNotFound     = errors.New("record not found")
+	ErrConflict     = errors.New("record already exists")
+	ErrInvalidInput = errors.New("invalid input")
 )
 
 func isUniqueConstraintErr(err error) bool {
@@ -133,15 +134,18 @@ func GetQuickStats(database *sql.DB) (models.QuickStats, error) {
 		return q, err
 	}
 	if len(dates) > 0 {
-		streak := 1
-		for i := 1; i < len(dates); i++ {
-			if dates[i-1].Sub(dates[i]) == 24*time.Hour {
-				streak++
-			} else {
-				break
+		today := time.Now().UTC().Truncate(24 * time.Hour)
+		if today.Sub(dates[0]) <= 24*time.Hour {
+			streak := 1
+			for i := 1; i < len(dates); i++ {
+				if dates[i-1].Sub(dates[i]) == 24*time.Hour {
+					streak++
+				} else {
+					break
+				}
 			}
+			q.StudyStreakDays = streak
 		}
-		q.StudyStreakDays = streak
 	}
 	return q, nil
 }
@@ -529,7 +533,10 @@ func CreateStudySession(database *sql.DB, groupID, activityID int) (*models.Stud
 	if err != nil {
 		return nil, err
 	}
-	id64, _ := res.LastInsertId()
+	id64, err := res.LastInsertId()
+	if err != nil {
+		return nil, err
+	}
 
 	var out models.StudySessionCreated
 	err = database.QueryRow(
@@ -562,7 +569,10 @@ func CreateSessionActivity(database *sql.DB, sessionID, groupID, activityID int)
 	if err != nil {
 		return nil, err
 	}
-	id64, _ := res.LastInsertId()
+	id64, err := res.LastInsertId()
+	if err != nil {
+		return nil, err
+	}
 
 	var out models.SessionActivityCreated
 	err = database.QueryRow(
@@ -612,7 +622,10 @@ func CreateWordReview(database *sql.DB, sessionID, wordID int, correct bool) (*m
 	if err != nil {
 		return nil, err
 	}
-	id64, _ := res.LastInsertId()
+	id64, err := res.LastInsertId()
+	if err != nil {
+		return nil, err
+	}
 
 	var createdAt string
 	if err := database.QueryRow(`SELECT created_at FROM word_review_items WHERE id = ?`, id64).Scan(&createdAt); err != nil {
@@ -633,7 +646,7 @@ func replaceWordGroups(tx *sql.Tx, wordID int, groupIDs []int) error {
 	}
 	for _, gid := range groupIDs {
 		if gid <= 0 {
-			return ErrNotFound
+			return ErrInvalidInput
 		}
 		var exists int
 		if err := tx.QueryRow(`SELECT COUNT(1) FROM groups WHERE id = ?`, gid).Scan(&exists); err != nil {
@@ -651,19 +664,30 @@ func replaceWordGroups(tx *sql.Tx, wordID int, groupIDs []int) error {
 
 // CreateWord inserts a new vocabulary word and optionally links it to groups.
 func CreateWord(database *sql.DB, req models.UpsertWordRequest) (*models.WordDetail, error) {
+	japanese := strings.TrimSpace(req.Japanese)
+	romaji := strings.TrimSpace(req.Romaji)
+	english := strings.TrimSpace(req.English)
+	if japanese == "" || romaji == "" || english == "" {
+		return nil, ErrInvalidInput
+	}
+
 	tx, err := database.Begin()
 	if err != nil {
 		return nil, err
 	}
 	res, err := tx.Exec(
 		`INSERT INTO words (japanese, romaji, english) VALUES (?, ?, ?)`,
-		strings.TrimSpace(req.Japanese), strings.TrimSpace(req.Romaji), strings.TrimSpace(req.English),
+		japanese, romaji, english,
 	)
 	if err != nil {
 		_ = tx.Rollback()
 		return nil, err
 	}
-	id64, _ := res.LastInsertId()
+	id64, err := res.LastInsertId()
+	if err != nil {
+		_ = tx.Rollback()
+		return nil, err
+	}
 	wordID := int(id64)
 	if req.GroupIDs != nil {
 		if err := replaceWordGroups(tx, wordID, *req.GroupIDs); err != nil {
@@ -679,19 +703,30 @@ func CreateWord(database *sql.DB, req models.UpsertWordRequest) (*models.WordDet
 
 // UpdateWord updates an existing vocabulary word and optionally replaces its groups.
 func UpdateWord(database *sql.DB, id int, req models.UpsertWordRequest) (*models.WordDetail, error) {
+	japanese := strings.TrimSpace(req.Japanese)
+	romaji := strings.TrimSpace(req.Romaji)
+	english := strings.TrimSpace(req.English)
+	if japanese == "" || romaji == "" || english == "" {
+		return nil, ErrInvalidInput
+	}
+
 	tx, err := database.Begin()
 	if err != nil {
 		return nil, err
 	}
 	res, err := tx.Exec(
 		`UPDATE words SET japanese = ?, romaji = ?, english = ? WHERE id = ?`,
-		strings.TrimSpace(req.Japanese), strings.TrimSpace(req.Romaji), strings.TrimSpace(req.English), id,
+		japanese, romaji, english, id,
 	)
 	if err != nil {
 		_ = tx.Rollback()
 		return nil, err
 	}
-	affected, _ := res.RowsAffected()
+	affected, err := res.RowsAffected()
+	if err != nil {
+		_ = tx.Rollback()
+		return nil, err
+	}
 	if affected == 0 {
 		_ = tx.Rollback()
 		return nil, ErrNotFound
@@ -714,7 +749,11 @@ func DeleteWord(database *sql.DB, id int) error {
 	if err != nil {
 		return err
 	}
-	if n, _ := res.RowsAffected(); n == 0 {
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
 		return ErrNotFound
 	}
 	return nil
@@ -722,27 +761,42 @@ func DeleteWord(database *sql.DB, id int) error {
 
 // CreateGroup creates a new vocabulary group.
 func CreateGroup(database *sql.DB, name string) (*models.GroupDetail, error) {
-	res, err := database.Exec(`INSERT INTO groups (name) VALUES (?)`, strings.TrimSpace(name))
+	trimmed := strings.TrimSpace(name)
+	if trimmed == "" {
+		return nil, ErrInvalidInput
+	}
+	res, err := database.Exec(`INSERT INTO groups (name) VALUES (?)`, trimmed)
 	if err != nil {
 		if isUniqueConstraintErr(err) {
 			return nil, ErrConflict
 		}
 		return nil, err
 	}
-	id64, _ := res.LastInsertId()
+	id64, err := res.LastInsertId()
+	if err != nil {
+		return nil, err
+	}
 	return GetGroupByID(database, int(id64))
 }
 
 // UpdateGroup renames an existing vocabulary group.
 func UpdateGroup(database *sql.DB, id int, name string) (*models.GroupDetail, error) {
-	res, err := database.Exec(`UPDATE groups SET name = ? WHERE id = ?`, strings.TrimSpace(name), id)
+	trimmed := strings.TrimSpace(name)
+	if trimmed == "" {
+		return nil, ErrInvalidInput
+	}
+	res, err := database.Exec(`UPDATE groups SET name = ? WHERE id = ?`, trimmed, id)
 	if err != nil {
 		if isUniqueConstraintErr(err) {
 			return nil, ErrConflict
 		}
 		return nil, err
 	}
-	if n, _ := res.RowsAffected(); n == 0 {
+	n, err := res.RowsAffected()
+	if err != nil {
+		return nil, err
+	}
+	if n == 0 {
 		return nil, ErrNotFound
 	}
 	return GetGroupByID(database, id)
@@ -754,7 +808,11 @@ func DeleteGroup(database *sql.DB, id int) error {
 	if err != nil {
 		return err
 	}
-	if n, _ := res.RowsAffected(); n == 0 {
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
 		return ErrNotFound
 	}
 	return nil
@@ -762,9 +820,13 @@ func DeleteGroup(database *sql.DB, id int) error {
 
 // UpdateStudyActivity updates a study activity's catalog metadata.
 func UpdateStudyActivity(database *sql.DB, id int, req models.UpdateStudyActivityRequest) (*models.StudyActivity, error) {
+	name := strings.TrimSpace(req.Name)
+	if name == "" {
+		return nil, ErrInvalidInput
+	}
 	res, err := database.Exec(
 		`UPDATE study_activities SET name = ?, thumbnail_url = ?, description = ?, url = ? WHERE id = ?`,
-		strings.TrimSpace(req.Name), strings.TrimSpace(req.ThumbnailURL), strings.TrimSpace(req.Description), strings.TrimSpace(req.URL), id,
+		name, strings.TrimSpace(req.ThumbnailURL), strings.TrimSpace(req.Description), strings.TrimSpace(req.URL), id,
 	)
 	if err != nil {
 		if isUniqueConstraintErr(err) {
@@ -772,7 +834,11 @@ func UpdateStudyActivity(database *sql.DB, id int, req models.UpdateStudyActivit
 		}
 		return nil, err
 	}
-	if n, _ := res.RowsAffected(); n == 0 {
+	n, err := res.RowsAffected()
+	if err != nil {
+		return nil, err
+	}
+	if n == 0 {
 		return nil, ErrNotFound
 	}
 	return GetStudyActivityByID(database, id)
@@ -784,7 +850,11 @@ func DeleteStudyActivity(database *sql.DB, id int) error {
 	if err != nil {
 		return err
 	}
-	if n, _ := res.RowsAffected(); n == 0 {
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
 		return ErrNotFound
 	}
 	return nil
