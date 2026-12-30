@@ -89,8 +89,23 @@ RSpec.describe 'Lang Portal API' do
     end
 
     it 'lists sessions via GET /api/study_activities/:id/study_sessions' do
+      empty_data = expect_json_status(api_request(:get, '/api/study_activities/1/study_sessions?page=1'), 200)
+      expect_pagination(empty_data)
+
+      expect_json_status(api_request(:post, '/api/study_activities', { group_id: 1, study_activity_id: 1 }), 201)
       data = expect_json_status(api_request(:get, '/api/study_activities/1/study_sessions?page=1'), 200)
       expect_pagination(data)
+      expect(data['pagination']['total_items']).to eq(1)
+      expect(data['items'].first).to include(
+        'id' => be_a(Integer),
+        'activity_name' => 'Typing Tutor',
+        'group_name' => 'Core Verbs',
+        'start_time' => be_a(String),
+        'end_time' => be_a(String),
+        'review_items_count' => be_a(Integer)
+      )
+    ensure
+      api_request(:post, '/api/reset_history')
     end
 
     it 'updates and deletes an activity, enforcing unique names' do
@@ -109,6 +124,8 @@ RSpec.describe 'Lang Portal API' do
       expect(deleted['success']).to eq(true)
 
       expect_json_status(api_request(:get, '/api/study_activities/4'), 404)
+    ensure
+      api_request(:post, '/api/full_reset')
     end
   end
 

@@ -16,7 +16,7 @@ cd /home/aman_shankar/GENAI-65hr-/lang-portal/backend-go
 DB_PATH=./test_words.db go run .
 ```
 
-*(Optionally run on a separate port with `DB_PATH=./test_words.db PORT=8081 go run .`. On startup `main.go` runs migrations only; seed a brand-new test DB via `curl -X POST http://127.0.0.1:8080/api/full_reset`, or let `rspec` do it automatically in `before(:all)`.)*
+*(Optionally run on a separate port with `DB_PATH=./test_words.db PORT=8081 go run .`. On startup `main.go` only opens the database — initialize/seed a brand-new DB first with Mage (`DB_PATH=./test_words.db go run github.com/magefile/mage seed`), or via `curl -X POST http://127.0.0.1:8080/api/full_reset`.)*
 
 Running a test:
 
@@ -66,4 +66,45 @@ curl -X POST http://127.0.0.1:8080/api/full_reset
 
 ```bash
 lsof -ti:8080
+```
+### Running Mage commands
+
+```bash
+cd /home/aman_shankar/GENAI-65hr-/lang-portal/backend-go
+
+# List all targets
+go run github.com/magefile/mage -l
+
+# Default database (words.db)
+go run github.com/magefile/mage initDB
+go run github.com/magefile/mage migrate
+go run github.com/magefile/mage migrateStatus
+go run github.com/magefile/mage seed
+go run github.com/magefile/mage fullReset
+
+# Test database (test_words.db)
+DB_PATH=./test_words.db go run github.com/magefile/mage initDB
+DB_PATH=./test_words.db go run github.com/magefile/mage migrate
+DB_PATH=./test_words.db go run github.com/magefile/mage migrateStatus
+DB_PATH=./test_words.db go run github.com/magefile/mage seed
+DB_PATH=./test_words.db go run github.com/magefile/mage fullReset
+```
+
+# Optional: Install the mage CLI globally
+   -> So you can just type mage seed instead of go run github.com/magefile/mage seed:
+
+    ```bash
+        go install github.com/magefile/mage@latest
+        export PATH="$PATH:$(go env GOPATH)/bin"
+        mage -l
+    ```
+
+## Stop / Restart Go server
+
+```bash
+# Stop (uses the same logic as RSpec helpers)
+lsof -ti:8080 | xargs kill -9
+
+# Restart (run the same command you use to start it)
+go run .
 ```

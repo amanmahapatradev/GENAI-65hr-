@@ -4,23 +4,33 @@ package main
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/magefile/mage/mg"
 	"lang-portal/internal/db"
 )
 
-// InitDB initializes the SQLite database file words.db and creates all schema tables.
+func dbPath() string {
+	if p := os.Getenv("DB_PATH"); p != "" {
+		return p
+	}
+	return db.DefaultDBPath
+}
+
+// InitDB initializes the SQLite database file (DB_PATH or words.db) and creates all schema tables.
 func InitDB() error {
-	if err := db.InitDB(db.DefaultDBPath); err != nil {
+	path := dbPath()
+	if err := db.InitDB(path); err != nil {
 		return err
 	}
-	fmt.Println("Initialized database and created tables:", db.DefaultDBPath)
+	fmt.Println("Initialized database and created tables:", path)
 	return nil
 }
 
 // Migrate runs pending SQL migration files from db/migrations in filename order.
 func Migrate() error {
-	database, err := db.Open(db.DefaultDBPath)
+	path := dbPath()
+	database, err := db.Open(path)
 	if err != nil {
 		return err
 	}
@@ -31,18 +41,19 @@ func Migrate() error {
 		return err
 	}
 	if len(applied) == 0 {
-		fmt.Println("No pending migrations.")
+		fmt.Println("No pending migrations for", path)
 		return nil
 	}
 	for _, name := range applied {
-		fmt.Println("Applied migration:", name)
+		fmt.Printf("Applied migration %s to %s\n", name, path)
 	}
 	return nil
 }
 
 // MigrateStatus prints applied and pending migrations from db/migrations.
 func MigrateStatus() error {
-	database, err := db.Open(db.DefaultDBPath)
+	path := dbPath()
+	database, err := db.Open(path)
 	if err != nil {
 		return err
 	}
@@ -52,6 +63,7 @@ func MigrateStatus() error {
 	if err != nil {
 		return err
 	}
+	fmt.Println("Database:", path)
 	for _, s := range statuses {
 		if s.Applied {
 			fmt.Printf("[applied] %s (%s)\n", s.Version, s.AppliedAt)
@@ -65,7 +77,8 @@ func MigrateStatus() error {
 // Seed imports JSON seed files from db/seeds and populates groups, words, and study activities.
 func Seed() error {
 	mg.Deps(Migrate)
-	database, err := db.Open(db.DefaultDBPath)
+	path := dbPath()
+	database, err := db.Open(path)
 	if err != nil {
 		return err
 	}
@@ -76,15 +89,16 @@ func Seed() error {
 		return err
 	}
 	fmt.Printf(
-		"Seeded %d activities, %d groups, %d words from %d files (%v)\n",
-		summary.ActivitiesLoaded, summary.GroupsLoaded, summary.WordsLoaded, len(summary.FilesLoaded), summary.FilesLoaded,
+		"Seeded %s: %d activities, %d groups, %d words from %d files (%v)\n",
+		path, summary.ActivitiesLoaded, summary.GroupsLoaded, summary.WordsLoaded, len(summary.FilesLoaded), summary.FilesLoaded,
 	)
 	return nil
 }
 
 // FullReset drops all tables, re-runs migrations, and re-seeds the database.
 func FullReset() error {
-	database, err := db.Open(db.DefaultDBPath)
+	path := dbPath()
+	database, err := db.Open(path)
 	if err != nil {
 		return err
 	}
@@ -93,6 +107,43 @@ func FullReset() error {
 	if err := db.FullReset(database, db.DefaultMigrationsDir, db.DefaultSeedsDir); err != nil {
 		return err
 	}
-	fmt.Println("Full database reset completed.")
+	fmt.Println("Full database reset completed:", path)
+	return nil
+}
+
+// TestDB recreates the test database (DB_PATH or test_words.db), runs schema migrations,
+// and loads db/test_data.sql (leaving study_activities empty).
+func TestDB() error {
+	path := os.Getenv("DB_PATH")
+	if path == "" {
+		path = "test_words.db"
+	}
+	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+		return fmt.Errorf("remove existing test db %s: %w", path, err)
+	}
+	if err := db.InitDB(path); err != nil {
+		return err
+	}
+
+	sqlBytes, err := os.ReadFile("db/test_data.sql")
+	if err != nil {
+		return fmt.Errorf("read db/test_data.sql: %w", err)
+	}
+
+	database, err := db.Open(path)
+	if err != nil {
+		return err
+	}
+	defer database.Close()
+
+	if _, err := database.Exec(string(sqlBytes)); err != nil {
+		return fmt.Errorf("exec db/test_data.sql: %w", err)
+	}
+
+	var words, groups, activities int
+	_ = database.QueryRow(`SELECT COUNT(*) FROM words`).Scan(&words)
+	_ = database.QueryRow(`SELECT COUNT(*) FROM groups`).Scan(&groups)
+	_ = database.QueryRow(`SELECT COUNT(*) FROM study_activities`).Scan(&activities)
+	fmt.Printf("Initialized test database %s: %d words, %d groups, %d study_activities\n", path, words, groups, activities)
 	return nil
 }

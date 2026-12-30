@@ -107,10 +107,6 @@ func main() {
 	}
 	defer database.Close()
 
-	if err := db.Migrate(database, db.DefaultMigrationsDir); err != nil {
-		log.Fatalf("failed to run migrations: %v", err)
-	}
-
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
